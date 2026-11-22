@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="宝宝日记" />
+  <meta name="theme-color" content="#fff8f4" id="theme-color-meta" />
+  <title>宝宝生活记录</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --card-soft: #f0f2f8;
+      --text: #1f2430;
+      --text-sub: #6b7280;
+      --border: #e6e9f0;
+      --primary: #ff7a59;
+      --primary-soft: #fff0eb;
+      --blue: #3b82f6;
+      --blue-soft: #eff6ff;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --purple: #8b5cf6;
+      --purple-soft: #f5f3ff;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
+    }
+
+    body.dark {
+      --bg: #111318;
+      --card: #1c1f26;
+      --card-soft: #262a34;
+      --text: #f3f4f6;
+      --text-sub: #9ca3af;
+      --border: #2e333f;
+      --primary: #ff8a6b;
+      --primary-soft: rgba(255, 122, 89, 0.16);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.16);
+      --danger: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overscroll-behavior-y: contain;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .baby-title {
+      display: flex;
+      flex-direction: column;
+    }
+    .baby-title h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .baby-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* Status Hero */
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .status-box {
+      background: var(--card-soft);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .status-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-main {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+    .status-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+    .next-feed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .next-feed-bar.overdue {
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .next-feed-text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .next-feed-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+    }
+    .sum-val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .sum-lbl {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* Active Timer Banner */
+    .timer-banner {
+      background: linear-gradient(135deg, #ff7a59, #ff9966);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(255, 122, 89, 0.3);
+      display: none;
+    }
+    .timer-banner.sleep-mode {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+    .timer-banner.active {
+      display: block;
+    }
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timer-clock {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      margin: 6px 0;
+    }
+    .timer-sides {
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 10px;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .t-btn {
+      flex: 1;
+      min-width: 80px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+    .t-btn.primary {
+      background: #fff;
+      color: #ff623d;
+    }
+    .timer-banner.sleep-mode .t-btn.primary {
+      color: #6366f1;
+    }
+
+    /* Quick Action Buttons */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .quick-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 15px;
+      padding: 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s ease;
+    }
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+    .action-btn.breast-l { background: var(--primary-soft); border-color: transparent; }
+    .action-btn.breast-r { background: var(--primary-soft); border-color: transparent; }
+    .action-btn.bottle { background: var(--blue-soft); border-color: transparent; }
+    .action-btn.sleep { background: var(--purple-soft); border-color: transparent; }
+    .action-btn.pee { background: var(--amber-soft); border-color: transparent; }
+    .action-btn.poop { background: var(--green-soft); border-color: transparent; }
+
+    .action-emoji { font-size: 24px; line-height: 1; }
+    .action-title { font-size: 14px; font-weight: 700; }
+    .action-hint { font-size: 11px; color: var(--text-sub); }
+
+    /* Timeline */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--text);
+      color: var(--card);
+      border-color: var(--text);
+    }
+
+    .day-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 12px 0 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      background: var(--card-soft);
+    }
+    .log-body { flex: 1; min-width: 0; }
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .log-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .log-time {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .log-detail {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .close-btn {
+      border: none;
+      background: var(--card-soft);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 13px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-family: inherit;
+    }
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-opt {
+      flex: 1;
+      min-width: 72px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .pill-opt.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--card-soft); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.14); color: var(--danger); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(25, 28, 36, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部栏 -->
+    <header class="header">
+      <div class="baby-title">
+        <h1>🍼 <span id="babyNameTitle">宝宝日记</span></h1>
+        <div class="baby-sub" id="babyAgeSub">本地离线存储 · 数据安全保存在本机</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="darkModeBtn" title="夜间模式">🌙</button>
+        <button class="icon-btn" id="settingsBtn" title="设置与备份">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 正在进行的计时器 -->
+    <div class="timer-banner" id="timerBanner">
+      <div class="timer-top">
+        <span id="timerTitle" style="font-weight:700;font-size:15px;">正在亲喂...</span>
+        <span id="timerStatusBadge" style="font-size:12px;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;">计时中</span>
+      </div>
+      <div class="timer-clock" id="timerClock">00:00</div>
+      <div class="timer-sides" id="timerSides">左侧 0分0秒 · 右侧 0分0秒</div>
+      <div class="timer-controls" id="timerControls"></div>
+    </div>
+
+    <!-- 状态总览看板 -->
+    <section class="card">
+      <div class="status-grid">
+        <div class="status-box">
+          <div class="status-label">
+            <span>上次喝奶</span>
+            <span class="badge badge-primary" id="nextSideBadge">建议左侧</span>
+          </div>
+          <div class="status-main" id="lastFeedAgo">暂无记录</div>
+          <div class="status-sub" id="lastFeedInfo">点击下方按钮开始记录</div>
+        </div>
+        <div class="status-box">
+          <div class="status-label">
+            <span>上次换尿布</span>
+            <span class="badge badge-amber" id="lastDiaperTypeBadge">-</span>
+          </div>
+          <div class="status-main" id="lastDiaperAgo">暂无记录</div>
+          <div class="status-sub" id="lastDiaperInfo">随时掌握尿湿与排便</div>
+        </div>
+      </div>
+
+      <div class="next-feed-bar" id="nextFeedBar">
+        <div>
+          <div class="next-feed-text" id="nextFeedText">下次建议喝奶：等待首次记录</div>
+          <div class="next-feed-sub" id="nextFeedSub">可在设置中调整喂奶间隔</div>
+        </div>
+        <button class="mini-btn" id="calendarBtn" style="display:none;">📅 设闹钟</button>
+      </div>
+
+      <div class="summary-strip">
+        <div>
+          <div class="sum-val" id="sumFeedCount">0</div>
+          <div class="sum-lbl">今日喂奶(次)</div>
+        </div>
+        <div>
+          <div class="sum-val" id="sumMilkTotal">0ml</div>
+          <div class="sum-lbl">瓶喂总量</div>
+        </div>
+        <div>
+          <div class="sum-val" id="sumPeeCount">0</div>
+          <div class="sum-lbl">今日嘘嘘</div>
+        </div>
+        <div>
+          <div class="sum-val" id="sumPoopCount">0</div>
+          <div class="sum-lbl">今日便便</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 快捷记录区 -->
+    <section class="card">
+      <div class="section-title">
+        <span>一键快速记录</span>
+        <button class="mini-btn" id="manualBreastBtn">+ 补录亲喂</button>
+      </div>
+      <div class="quick-grid">
+        <button class="action-btn breast-l" onclick="startBreastTimer('left')">
+          <span class="action-emoji">🤱</span>
+          <span class="action-title">亲喂 · 左侧</span>
+          <span class="action-hint" id="hintLeft">点击开始计时</span>
+        </button>
+        <button class="action-btn breast-r" onclick="startBreastTimer('right')">
+          <span class="action-emoji">🤱</span>
+          <span class="action-title">亲喂 · 右侧</span>
+          <span class="action-hint" id="hintRight">点击开始计时</span>
+        </button>
+        <button class="action-btn bottle" onclick="openBottleModal()">
+          <span class="action-emoji">🍼</span>
+          <span class="action-title">瓶喂记录</span>
+          <span class="action-hint">母乳 / 配方奶 ml</span>
+        </button>
+        <button class="action-btn sleep" onclick="handleSleepAction()">
+          <span class="action-emoji">😴</span>
+          <span class="action-title" id="sleepBtnTitle">睡眠计时</span>
+          <span class="action-hint" id="sleepBtnHint">开始 / 补录睡眠</span>
+        </button>
+      </div>
+
+      <div class="quick-grid-3">
+        <button class="action-btn pee" onclick="quickDiaper('pee')">
+          <span class="action-emoji">💧</span>
+          <span class="action-title">嘘嘘</span>
+          <span class="action-hint">一键记小便</span>
+        </button>
+        <button class="action-btn poop" onclick="openDiaperModal('poop')">
+          <span class="action-emoji">💩</span>
+          <span class="action-title">便便 / 混合</span>
+          <span class="action-hint">可选性状颜色</span>
+        </button>
+        <button class="action-btn" onclick="openOtherModal()">
+          <span class="action-emoji">📝</span>
+          <span class="action-title">更多记录</span>
+          <span class="action-hint">体温/体重/吃药</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 历史时间线 -->
+    <section class="card">
+      <div class="section-title">
+        <span>成长记录时间线</span>
+        <span style="font-size:11px;font-weight:500;">点击条目可修改或删除</span>
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-chip active" data-filter="all">全部</button>
+        <button class="filter-chip" data-filter="feed">喝奶</button>
+        <button class="filter-chip" data-filter="diaper">大小便</button>
+        <button class="filter-chip" data-filter="sleep">睡眠</button>
+        <button class="filter-chip" data-filter="other">其他</button>
+      </div>
+      <div id="timelineContainer"></div>
+    </section>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ================= 存储键名与默认设置 =================
+    const KEYS = {
+      LOGS: 'baby_tracker_v1_logs',
+      SETTINGS: 'baby_tracker_v1_settings',
+      TIMER: 'baby_tracker_v1_timer'
+    };
+
+    const DEFAULT_SETTINGS = {
+      babyName: '小宝贝',
+      birthDate: '',
+      feedIntervalMin: 180, // 默认3小时
+      darkMode: false
+    };
+
+    let logs = loadJSON(KEYS.LOGS, []);
+    let settings = { ...DEFAULT_SETTINGS, ...loadJSON(KEYS.SETTINGS, {}) };
+    let activeTimer = loadJSON(KEYS.TIMER, null);
+    let currentFilter = 'all';
+    let ticker = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveLogs() {
+      logs.sort((a, b) => b.time - a.time);
+      localStorage.setItem(KEYS.LOGS, JSON.stringify(logs));
+    }
+    function saveSettings() {
+      localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+    }
+    function saveTimer() {
+      if (activeTimer) localStorage.setItem(KEYS.TIMER, JSON.stringify(activeTimer));
+      else localStorage.removeItem(KEYS.TIMER);
+    }
+
+    // ================= 工具函数 =================
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[s]));
+    }
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function formatHM(ts) {
+      const d = new Date(ts);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function toLocalInput(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function fromLocalInput(val) {
+      return val ? new Date(val).getTime() : Date.now();
+    }
+    function getDateKey(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+    function formatDateHeading(key) {
+      const todayKey = getDateKey(Date.now());
+      const yesterdayKey = getDateKey(Date.now() - 86400000);
+      if (key === todayKey) return '今天';
+      if (key === yesterdayKey) return '昨天';
+      const [y, m, d] = key.split('-');
+      return `${y}年${Number(m)}月${Number(d)}日`;
+    }
+    function formatAgo(ms) {
+      if (ms < 0) ms = 0;
+      const mins = Math.floor(ms / 60000);
+      if (mins < 1) return '刚刚';
+      if (mins < 60) return `${mins}分钟前`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h < 24) return m > 0 ? `${h}小时${m}分前` : `${h}小时前`;
+      const days = Math.floor(h / 24);
+      return `${days}天前`;
+    }
+    function formatDurationSec(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+      return `${pad(m)}:${pad(s)}`;
+    }
+    function formatDurationText(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s}秒`;
+      if (m < 60) return s > 0 && m < 5 ? `${m}分${s}秒` : `${m}分钟`;
+      const h = Math.floor(m / 60);
+      const rm = m % 60;
+      return rm > 0 ? `${h}小时${rm}分` : `${h}小时`;
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ================= 主题与初始化 =================
+    function applyTheme() {
+      document.body.classList.toggle('dark', !!settings.darkMode);
+      document.getElementById('darkModeBtn').textContent = settings.darkMode ? '☀️' : '🌙';
+      document.getElementById('theme-color-meta').content = settings.darkMode ? '#111318' : '#f6f7fb';
+    }
+
+    document.getElementById('darkModeBtn').onclick = () => {
+      settings.darkMode = !settings.darkMode;
+      saveSettings();
+      applyTheme();
+    };
+    document.getElementById('settingsBtn').onclick = openSettingsModal;
+    document.getElementById('manualBreastBtn').onclick = () => openBreastManualModal();
+
+    document.getElementById('filterTabs').onclick = (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderTimeline();
+    };
+
+    // ================= 计时器引擎 =================
+    function getTimerLiveMetrics() {
+      if (!activeTimer) return null;
+      const now = Date.now();
+      const extra = activeTimer.paused ? 0 : Math.max(0, now - activeTimer.segmentStart);
+
+      if (activeTimer.mode === 'breast') {
+        const leftMs = activeTimer.leftMs + (activeTimer.side === 'left' ? extra : 0);
+        const rightMs = activeTimer.rightMs + (activeTimer.side === 'right' ? extra : 0);
+        return {
+          mode: 'breast',
+          leftSec: Math.floor(leftMs / 1000),
+          rightSec: Math.floor(rightMs / 1000),
+          totalSec: Math.floor((leftMs + rightMs) / 1000)
+        };
+      } else {
+        const totalMs = activeTimer.accumulatedMs + extra;
+        return {
+          mode: 'sleep',
+          totalSec: Math.floor(totalMs / 1000)
+        };
+      }
+    }
+
+    function startBreastTimer(side) {
+      if (activeTimer && activeTimer.mode === 'sleep') {
+        if (!confirm('当前正在进行睡眠计时，是否先结束睡眠再开始喂奶？')) return;
+        finishActiveTimer();
+      }
+      if (activeTimer && activeTimer.mode === 'breast') {
+        if (activeTimer.side !== side) {
+          switchBreastSide(side);
+        } else {
+          showToast(`已经在记录${side === 'left' ? '左侧' : '右侧'}亲喂`);
+        }
+        return;
+      }
+      activeTimer = {
+        mode: 'breast',
+        startTime: Date.now(),
+        side,
+        leftMs: 0,
+        rightMs: 0,
+        segmentStart: Date.now(),
+        paused: false
+      };
+      saveTimer();
+      renderTimer();
+      showToast(`开始${side === 'left' ? '左侧' : '右侧'}亲喂计时`);
+    }
+
+    function switchBreastSide(targetSide) {
+      if (!activeTimer || activeTimer.mode !== 'breast') return;
+      const now = Date.now();
+      if (!activeTimer.paused) {
+        const elapsed = Math.max(0, now - activeTimer.segmentStart);
+        if (activeTimer.side === 'left') activeTimer.leftMs += elapsed;
+        else activeTimer.rightMs += elapsed;
+      }
+      activeTimer.side = targetSide;
+      activeTimer.segmentStart = now;
+      activeTimer.paused = false;
+      saveTimer();
+      renderTimer();
+      showToast(`已切换至${targetSide === 'left' ? '左侧' : '右侧'}`);
+    }
+
+    function togglePauseTimer() {
+      if (!activeTimer) return;
+      const now = Date.now();
+      if (!activeTimer.paused) {
+        const elapsed = Math.max(0, now - activeTimer.segmentStart);
+        if (activeTimer.mode === 'breast') {
+          if (activeTimer.side === 'left') activeTimer.leftMs += elapsed;
+          else activeTimer.rightMs += elapsed;
+        } else {
+          activeTimer.accumulatedMs += elapsed;
+        }
+        activeTimer.paused = true;
+      } else {
+        activeTimer.segmentStart = now;
+        activeTimer.paused = false;
+      }
+      saveTimer();
+      renderTimer();
+    }
+
+    function cancelActiveTimer() {
+      if (!confirm('确定放弃当前计时吗？数据将不会保存。')) return;
+      activeTimer = null;
+      saveTimer();
+      renderTimer();
+    }
+
+    function finishActiveTimer() {
+      if (!activeTimer) return;
+      const m = getTimerLiveMetrics();
+      if (activeTimer.mode === 'breast') {
+        const leftSec = Math.max(m.leftSec, activeTimer.side === 'left' && m.totalSec < 5 ? 60 : m.leftSec);
+        const rightSec = Math.max(m.rightSec, activeTimer.side === 'right' && m.totalSec < 5 ? 60 : m.rightSec);
+        // 确定最后喂的是哪一侧
+        const lastSide = activeTimer.side;
+        logs.push({
+          id: uid(),
+          category: 'feed',
+          type: 'breast',
+          time: activeTimer.startTime,
+          endTime: Date.now(),
+          leftSec: m.totalSec < 5 ? (activeTimer.side === 'left' ? 60 : 0) : m.leftSec,
+          rightSec: m.totalSec < 5 ? (activeTimer.side === 'right' ? 60 : 0) : m.rightSec,
+          lastSide,
+          note: ''
+        });
+        showToast('已保存本次亲喂记录');
+      } else {
+        const durationSec = Math.max(60, m.totalSec);
+        logs.push({
+          id: uid(),
+          category: 'sleep',
+          type: 'sleep',
+          time: activeTimer.startTime,
+          endTime: Date.now(),
+          durationSec,
+          note: ''
+        });
+        showToast('已保存本次睡眠记录');
+      }
+      activeTimer = null;
+      saveTimer();
+      saveLogs();
+      renderAll();
+    }
+
+    function handleSleepAction() {
+      if (activeTimer && activeTimer.mode === 'sleep') {
+        finishActiveTimer();
+        return;
+      }
+      if (activeTimer && activeTimer.mode === 'breast') {
+        openSleepManualModal();
+        return;
+      }
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">😴 睡眠记录</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="btn-row" style="margin-top:4px;margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="startSleepTimer()">▶ 现在入睡开始计时</button>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--text-sub);margin:10px 0;">— 或者补录已完成的睡眠 —</div>
+        <div class="form-group">
+          <label class="form-label">入睡时间</label>
+          <input type="datetime-local" id="slStart" value="${toLocalInput(Date.now() - 3600000)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">醒来时间</label>
+          <input type="datetime-local" id="slEnd" value="${toLocalInput(Date.now())}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" id="slNote" placeholder="如：小睡 / 自主入睡">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="saveManualSleep()">保存补录</button>
+        </div>
+      `);
+    }
+
+    function startSleepTimer() {
+      closeModal();
+      activeTimer = {
+        mode: 'sleep',
+        startTime: Date.now(),
+        accumulatedMs: 0,
+        segmentStart: Date.now(),
+        paused: false
+      };
+      saveTimer();
+      renderTimer();
+      showToast('宝宝入睡，开始计时');
+    }
+
+    function saveManualSleep(editId = null) {
+      const start = fromLocalInput(document.getElementById('slStart').value);
+      const end = fromLocalInput(document.getElementById('slEnd').value);
+      const durationSec = Math.max(60, Math.round((end - start) / 1000));
+      const note = document.getElementById('slNote').value.trim();
+      if (end <= start) {
+        alert('醒来时间需要晚于入睡时间');
+        return;
+      }
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], time: start, endTime: end, durationSec, note };
+      } else {
+        logs.push({ id: uid(), category: 'sleep', type: 'sleep', time: start, endTime: end, durationSec, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('睡眠记录已保存');
+    }
+
+    function renderTimer() {
+      const banner = document.getElementById('timerBanner');
+      const sleepBtnTitle = document.getElementById('sleepBtnTitle');
+      const sleepBtnHint = document.getElementById('sleepBtnHint');
+
+      if (!activeTimer) {
+        banner.classList.remove('active', 'sleep-mode');
+        sleepBtnTitle.textContent = '睡眠计时';
+        sleepBtnHint.textContent = '开始 / 补录睡眠';
+        return;
+      }
+
+      const m = getTimerLiveMetrics();
+      banner.classList.add('active');
+      document.getElementById('timerStatusBadge').textContent = activeTimer.paused ? '已暂停' : '计时中';
+
+      if (activeTimer.mode === 'breast') {
+        banner.classList.remove('sleep-mode');
+        sleepBtnTitle.textContent = '补录睡眠';
+        sleepBtnHint.textContent = '记录过去睡眠';
+        const sideText = activeTimer.side === 'left' ? '左侧' : '右侧';
+        document.getElementById('timerTitle').textContent = `🤱 正在亲喂 · ${sideText}`;
+        document.getElementById('timerClock').textContent = formatDurationSec(m.totalSec);
+        document.getElementById('timerSides').textContent =
+          `左侧 ${formatDurationText(m.leftSec)}  ·  右侧 ${formatDurationText(m.rightSec)}`;
+        const otherSide = activeTimer.side === 'left' ? 'right' : 'left';
+        const otherText = otherSide === 'left' ? '切到左侧' : '切到右侧';
+        document.getElementById('timerControls').innerHTML = `
+          <button class="t-btn" onclick="switchBreastSide('${otherSide}')">🔄 ${otherText}</button>
+          <button class="t-btn" onclick="togglePauseTimer()">${activeTimer.paused ? '▶ 继续' : '⏸ 暂停'}</button>
+          <button class="t-btn" onclick="cancelActiveTimer()">取消</button>
+          <button class="t-btn primary" onclick="finishActiveTimer()">✓ 完成保存</button>
+        `;
+      } else {
+        banner.classList.add('sleep-mode');
+        sleepBtnTitle.textContent = '结束睡眠';
+        sleepBtnHint.textContent = '点击醒来并保存';
+        document.getElementById('timerTitle').textContent = '😴 宝宝睡眠计时中';
+        document.getElementById('timerClock').textContent = formatDurationSec(m.totalSec);
+        document.getElementById('timerSides').textContent = `入睡时间：${formatHM(activeTimer.startTime)}`;
+        document.getElementById('timerControls').innerHTML = `
+          <button class="t-btn" onclick="togglePauseTimer()">${activeTimer.paused ? '▶ 继续' : '⏸ 暂停'}</button>
+          <button class="t-btn" onclick="cancelActiveTimer()">取消</button>
+          <button class="t-btn primary" onclick="finishActiveTimer()">☀️ 醒来保存</button>
+        `;
+      }
+    }
+
+    // ================= 各类弹窗表单 =================
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    document.getElementById('modalBackdrop').onclick = (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    };
+
+    // 手动补录 / 编辑亲喂
+    function openBreastManualModal(editLog = null) {
+      const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
+      const leftMin = editLog ? Math.round((editLog.leftSec || 0) / 60) : 10;
+      const rightMin = editLog ? Math.round((editLog.rightSec || 0) / 60) : 0;
+      const lastSide = editLog ? (editLog.lastSide || 'left') : 'left';
+      const note = editLog ? (editLog.note || '') : '';
+      const id = editLog ? editLog.id : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">🤱 ${editLog ? '编辑亲喂记录' : '补录亲喂记录'}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">开始时间</label>
+          <input type="datetime-local" id="brTime" value="${timeVal}">
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">左侧时长 (分钟)</label>
+            <input type="number" min="0" id="brLeft" value="${leftMin}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">右侧时长 (分钟)</label>
+            <input type="number" min="0" id="brRight" value="${rightMin}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">最后结束于哪一侧（用于下次提醒）</label>
+          <div class="pill-row">
+            <div class="pill-opt ${lastSide==='left'?'selected':''}" onclick="selectPill(this,'brLastSide','left')">左侧</div>
+            <div class="pill-opt ${lastSide==='right'?'selected':''}" onclick="selectPill(this,'brLastSide','right')">右侧</div>
+          </div>
+          <input type="hidden" id="brLastSide" value="${lastSide}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" id="brNote" value="${esc(note)}" placeholder="可选备注">
+        </div>
+        <div class="btn-row">
+          ${editLog ? `<button class="btn btn-danger" onclick="deleteLog('${id}')">删除</button>` : `<button class="btn btn-secondary" onclick="closeModal()">取消</button>`}
+          <button class="btn btn-primary" onclick="saveManualBreast('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function saveManualBreast(editId) {
+      const time = fromLocalInput(document.getElementById('brTime').value);
+      const leftSec = Math.max(0, Number(document.getElementById('brLeft').value) || 0) * 60;
+      const rightSec = Math.max(0, Number(document.getElementById('brRight').value) || 0) * 60;
+      if (leftSec + rightSec === 0) {
+        alert('左侧或右侧时长至少填写一项');
+        return;
+      }
+      const lastSide = document.getElementById('brLastSide').value;
+      const note = document.getElementById('brNote').value.trim();
+
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], time, leftSec, rightSec, lastSide, note };
+      } else {
+        logs.push({ id: uid(), category: 'feed', type: 'breast', time, leftSec, rightSec, lastSide, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('亲喂记录已保存');
+    }
+
+    // 瓶喂弹窗
+    function openBottleModal(editLog = null) {
+      const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
+      const subType = editLog ? (editLog.subType || 'formula') : 'formula';
+      const amount = editLog ? (editLog.amount || 90) : 90;
+      const note = editLog ? (editLog.note || '') : '';
+      const id = editLog ? editLog.id : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">🍼 ${editLog ? '编辑瓶喂记录' : '瓶喂记录'}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">喂养类型</label>
+          <div class="pill-row">
+            <div class="pill-opt ${subType==='formula'?'selected':''}" onclick="selectPill(this,'btSubType','formula')">配方奶</div>
+            <div class="pill-opt ${subType==='expressed'?'selected':''}" onclick="selectPill(this,'btSubType','expressed')">瓶喂母乳</div>
+          </div>
+          <input type="hidden" id="btSubType" value="${subType}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">奶量 (ml)</label>
+          <div class="pill-row" style="margin-bottom:8px;">
+            ${[60,90,120,150,180].map(v => `<div class="pill-opt ${amount===v?'selected':''}" onclick="setBottleAmount(this,${v})">${v}ml</div>`).join('')}
+          </div>
+          <input type="number" id="btAmount" min="5" step="5" value="${amount}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">喝奶时间</label>
+          <input type="datetime-local" id="btTime" value="${timeVal}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" id="btNote" value="${esc(note)}" placeholder="如：拍嗝吐奶一点">
+        </div>
+        <div class="btn-row">
+          ${editLog ? `<button class="btn btn-danger" onclick="deleteLog('${id}')">删除</button>` : `<button class="btn btn-secondary" onclick="closeModal()">取消</button>`}
+          <button class="btn btn-primary" onclick="saveBottle('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function setBottleAmount(el, val) {
+      document.getElementById('btAmount').value = val;
+      el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function saveBottle(editId) {
+      const subType = document.getElementById('btSubType').value;
+      const amount = Math.max(0, Number(document.getElementById('btAmount').value) || 0);
+      const time = fromLocalInput(document.getElementById('btTime').value);
+      const note = document.getElementById('btNote').value.trim();
+
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], subType, amount, time, note };
+      } else {
+        logs.push({ id: uid(), category: 'feed', type: 'bottle', subType, amount, time, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('瓶喂记录已保存');
+    }
+
+    // 一键嘘嘘 & 尿布详情弹窗
+    function quickDiaper(kind) {
+      logs.push({
+        id: uid(),
+        category: 'diaper',
+        type: kind,
+        time: Date.now(),
+        stoolDetail: '',
+        note: ''
+      });
+      saveLogs();
+      renderAll();
+      showToast('💧 已记录一次嘘嘘');
+    }
+
+    function openDiaperModal(defaultType = 'poop', editLog = null) {
+      const dtype = editLog ? editLog.type : defaultType;
+      const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
+      const stoolDetail = editLog ? (editLog.stoolDetail || '') : '金黄色糊状';
+      const note = editLog ? (editLog.note || '') : '';
+      const id = editLog ? editLog.id : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">🧷 ${editLog ? '编辑换尿布' : '大小便记录'}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">尿布状态</label>
+          <div class="pill-row">
+            <div class="pill-opt ${dtype==='pee'?'selected':''}" onclick="selectPill(this,'dpType','pee')">💧 嘘嘘</div>
+            <div class="pill-opt ${dtype==='poop'?'selected':''}" onclick="selectPill(this,'dpType','poop')">💩 便便</div>
+            <div class="pill-opt ${dtype==='both'?'selected':''}" onclick="selectPill(this,'dpType','both')">💧+💩 都有</div>
+          </div>
+          <input type="hidden" id="dpType" value="${dtype}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">大便颜色/性状（若无便便可忽略）</label>
+          <div class="pill-row" style="margin-bottom:8px;">
+            ${['金黄色糊状','绿色','稀水样','偏干','有奶瓣'].map(s => `<div class="pill-opt ${stoolDetail===s?'selected':''}" onclick="setStoolText(this,'${s}')">${s}</div>`).join('')}
+          </div>
+          <input type="text" id="dpStool" value="${esc(stoolDetail)}" placeholder="自定义性状说明">
+        </div>
+        <div class="form-group">
+          <label class="form-label">时间</label>
+          <input type="datetime-local" id="dpTime" value="${timeVal}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" id="dpNote" value="${esc(note)}" placeholder="如：量多 / 护臀膏">
+        </div>
+        <div class="btn-row">
+          ${editLog ? `<button class="btn btn-danger" onclick="deleteLog('${id}')">删除</button>` : `<button class="btn btn-secondary" onclick="closeModal()">取消</button>`}
+          <button class="btn btn-primary" onclick="saveDiaper('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function setStoolText(el, val) {
+      document.getElementById('dpStool').value = val;
+      el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function saveDiaper(editId) {
+      const type = document.getElementById('dpType').value;
+      const stoolDetail = type === 'pee' ? '' : document.getElementById('dpStool').value.trim();
+      const time = fromLocalInput(document.getElementById('dpTime').value);
+      const note = document.getElementById('dpNote').value.trim();
+
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], type, stoolDetail, time, note };
+      } else {
+        logs.push({ id: uid(), category: 'diaper', type, stoolDetail, time, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('尿布记录已保存');
+    }
+
+    // 更多记录（体温、体重、用药/AD、吐奶备注）
+    function openOtherModal(editLog = null) {
+      const otype = editLog ? editLog.type : 'temp';
+      const val = editLog ? (editLog.value || '') : '';
+      const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
+      const note = editLog ? (editLog.note || '') : '';
+      const id = editLog ? editLog.id : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">📝 ${editLog ? '编辑记录' : '更多生活/健康记录'}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">记录项目</label>
+          <div class="pill-row">
+            <div class="pill-opt ${otype==='temp'?'selected':''}" onclick="selectPill(this,'otType','temp')">🌡️ 体温</div>
+            <div class="pill-opt ${otype==='growth'?'selected':''}" onclick="selectPill(this,'otType','growth')">⚖️ 身高体重</div>
+            <div class="pill-opt ${otype==='med'?'selected':''}" onclick="selectPill(this,'otType','med')">💊 维D/用药</div>
+            <div class="pill-opt ${otype==='note'?'selected':''}" onclick="selectPill(this,'otType','note')">📌 随手记</div>
+          </div>
+          <input type="hidden" id="otType" value="${otype}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">数值 / 名称</label>
+          <input type="text" id="otVal" value="${esc(val)}" placeholder="如：36.6℃ / 4.8kg / 维生素AD 1粒">
+        </div>
+        <div class="form-group">
+          <label class="form-label">时间</label>
+          <input type="datetime-local" id="otTime" value="${timeVal}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">详细备注</label>
+          <input type="text" id="otNote" value="${esc(note)}" placeholder="如：精神状态很好 / 刚洗完澡">
+        </div>
+        <div class="btn-row">
+          ${editLog ? `<button class="btn btn-danger" onclick="deleteLog('${id}')">删除</button>` : `<button class="btn btn-secondary" onclick="closeModal()">取消</button>`}
+          <button class="btn btn-primary" onclick="saveOther('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function saveOther(editId) {
+      const type = document.getElementById('otType').value;
+      const value = document.getElementById('otVal').value.trim();
+      const time = fromLocalInput(document.getElementById('otTime').value);
+      const note = document.getElementById('otNote').value.trim();
+      if (!value && !note) {
+        alert('请至少填写数值或备注');
+        return;
+      }
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], type, value, time, note };
+      } else {
+        logs.push({ id: uid(), category: 'other', type, value, time, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('已保存记录');
+    }
+
+    function openEditLog(id) {
+      const log = logs.find(l => l.id === id);
+      if (!log) return;
+      if (log.category === 'feed' && log.type === 'breast') openBreastManualModal(log);
+      else if (log.category === 'feed' && log.type === 'bottle') openBottleModal(log);
+      else if (log.category === 'diaper') openDiaperModal(log.type, log);
+      else if (log.category === 'sleep') {
+        openModal(`
+          <div class="modal-header">
+            <h3 class="modal-title">😴 编辑睡眠记录</h3>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">入睡时间</label>
+            <input type="datetime-local" id="slStart" value="${toLocalInput(log.time)}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">醒来时间</label>
+            <input type="datetime-local" id="slEnd" value="${toLocalInput(log.endTime || log.time + log.durationSec * 1000)}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">备注</label>
+            <input type="text" id="slNote" value="${esc(log.note || '')}">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="deleteLog('${log.id}')">删除</button>
+            <button class="btn btn-primary" onclick="saveManualSleep('${log.id}')">保存</button>
+          </div>
+        `);
+      } else {
+        openOtherModal(log);
+      }
+    }
+
+    function deleteLog(id) {
+      if (!confirm('确定删除这条记录吗？')) return;
+      logs = logs.filter(l => l.id !== id);
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('已删除');
+    }
+
+    function selectPill(el, inputId, val) {
+      document.getElementById(inputId).value = val;
+      el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    // ================= 设置、备份与日历提醒 =================
+    function openSettingsModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">⚙️ 设置与数据备份</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">宝宝昵称</label>
+          <input type="text" id="stName" value="${esc(settings.babyName)}">
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">宝宝生日（算月龄/天数）</label>
+            <input type="date" id="stBirth" value="${settings.birthDate}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">喂奶提醒间隔 (小时)</label>
+            <select id="stInterval">
+              ${[120,150,180,210,240,270,300].map(m =>
+                `<option value="${m}" ${settings.feedIntervalMin===m?'selected':''}>${m/60} 小时</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="saveSettingsForm()">保存设置</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+        <div class="form-label">数据安全备份（建议定期导出备份）</div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-secondary" onclick="exportJSON()">📤 导出 JSON 备份</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 导入还原</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-secondary" onclick="exportCSV()">📊 导出 Excel 表格 (CSV)</button>
+        </div>
+      `);
+    }
+
+    function saveSettingsForm() {
+      settings.babyName = document.getElementById('stName').value.trim() || '宝宝日记';
+      settings.birthDate = document.getElementById('stBirth').value;
+      settings.feedIntervalMin = Number(document.getElementById('stInterval').value) || 180;
+      saveSettings();
+      closeModal();
+      renderAll();
+      showToast('设置已保存');
+    }
+
+    function exportJSON() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), settings, logs };
+      downloadFile(`baby-backup-${getDateKey(Date.now())}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('已生成 JSON 备份文件');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.logs)) throw new Error('格式不正确');
+          if (!confirm(`即将导入 ${data.logs.length} 条记录，这会合并或替换当前记录，确定继续吗？`)) return;
+          // 按 id 去重合并
+          const map = new Map(logs.map(l => [l.id, l]));
+          data.logs.forEach(l => map.set(l.id, l));
+          logs = Array.from(map.values());
+          if (data.settings) settings = { ...settings, ...data.settings };
+          saveLogs();
+          saveSettings();
+          applyTheme();
+          closeModal();
+          renderAll();
+          showToast('数据导入成功！');
+        } catch (err) {
+          alert('导入失败：文件格式无效');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const header = ['时间', '分类', '详细内容', '备注'];
+      const rows = logs.map(l => {
+        const dt = toLocalInput(l.time).replace('T', ' ');
+        const info = describeLog(l);
+        return [dt, info.title, info.detail, l.note || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      downloadFile(`baby-records-${getDateKey(Date.now())}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('已导出 CSV 表格');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // 生成 iOS 系统日历提醒 (.ics)
+    function downloadFeedAlarmICS(targetTs) {
+      const padICS = (d) =>
+        `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+      const start = new Date(targetTs);
+      const end = new Date(targetTs + 15 * 60000);
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//BabyTracker//CN',
+        'BEGIN:VEVENT',
+        `UID:${uid()}@babytracker`,
+        `DTSTAMP:${padICS(new Date())}`,
+        `DTSTART:${padICS(start)}`,
+        `DTEND:${padICS(end)}`,
+        `SUMMARY:🍼 ${settings.babyName} 该喝奶啦`,
+        'DESCRIPTION:宝宝生活记录自动生成的喂奶提醒',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:宝宝喂奶时间到',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      downloadFile('next-feed-reminder.ics', ics, 'text/calendar;charset=utf-8');
+    }
+
+    // ================= 界面渲染 =================
+    function describeLog(l) {
+      if (l.category === 'feed' && l.type === 'breast') {
+        const parts = [];
+        if (l.leftSec > 0) parts.push(`左 ${formatDurationText(l.leftSec)}`);
+        if (l.rightSec > 0) parts.push(`右 ${formatDurationText(l.rightSec)}`);
+        return {
+          icon: '🤱',
+          bg: 'var(--primary-soft)',
+          title: '母乳亲喂',
+          detail: parts.join(' + ') + (l.lastSide ? `（结束于${l.lastSide==='left'?'左':'右'}侧）` : '')
+        };
+      }
+      if (l.category === 'feed' && l.type === 'bottle') {
+        return {
+          icon: '🍼',
+          bg: 'var(--blue-soft)',
+          title: l.subType === 'expressed' ? '瓶喂母乳' : '配方奶',
+          detail: `${l.amount} ml`
+        };
+      }
+      if (l.category === 'diaper') {
+        const map = { pee: ['💧', '嘘嘘（小便）'], poop: ['💩', '便便（大便）'], both: ['🧷', '嘘嘘 + 便便'] };
+        const [icon, title] = map[l.type] || ['🧷', '换尿布'];
+        return {
+          icon,
+          bg: l.type === 'pee' ? 'var(--amber-soft)' : 'var(--green-soft)',
+          title,
+          detail: l.stoolDetail ? `性状：${l.stoolDetail}` : '正常更换'
+        };
+      }
+      if (l.category === 'sleep') {
+        return {
+          icon: '😴',
+          bg: 'var(--purple-soft)',
+          title: '宝宝睡眠',
+          detail: `睡了 ${formatDurationText(l.durationSec)}${l.endTime ? `（至 ${formatHM(l.endTime)}）` : ''}`
+        };
+      }
+      const oMap = { temp: ['🌡️', '体温'], growth: ['⚖️', '身高体重'], med: ['💊', '营养/用药'], note: ['📌', '随手记'] };
+      const [icon, title] = oMap[l.type] || ['📝', '其他记录'];
+      return { icon, bg: 'var(--card-soft)', title, detail: l.value || '' };
+    }
+
+    function renderHeader() {
+      document.getElementById('babyNameTitle').textContent = settings.babyName || '宝宝日记';
+      if (settings.birthDate) {
+        const b = new Date(settings.birthDate + 'T00:00:00').getTime();
+        const days = Math.floor((Date.now() - b) / 86400000) + 1;
+        if (days > 0) {
+          const months = Math.floor(days / 30);
+          const remDays = days % 30;
+          document.getElementById('babyAgeSub').textContent =
+            months > 0 ? `出生第 ${days} 天（约 ${months}个月${remDays}天）` : `出生第 ${days} 天`;
+          return;
+        }
+      }
+      document.getElementById('babyAgeSub').textContent = '本地离线存储 · 数据安全保存在本机';
+    }
+
+    function renderDashboard() {
+      const now = Date.now();
+      const feeds = logs.filter(l => l.category === 'feed');
+      const lastFeed = feeds[0];
+      const lastBreast = feeds.find(l => l.type === 'breast');
+
+      // 上次喂奶与建议侧
+      const nextSideBadge = document.getElementById('nextSideBadge');
+      if (lastBreast) {
+        // 如果两边都喂了，建议先喂结束那侧（或时长较短的那侧）；如果只喂了一侧，建议喂另一侧
+        let suggestSide = 'left';
+        if (lastBreast.leftSec > 0 && lastBreast.rightSec > 0) {
+          suggestSide = lastBreast.leftSec <= lastBreast.rightSec ? 'left' : 'right';
+        } else {
+          suggestSide = (lastBreast.lastSide === 'left') ? 'right' : 'left';
+        }
+        nextSideBadge.textContent = `建议先喂${suggestSide === 'left' ? '左侧' : '右侧'}`;
+        document.getElementById('hintLeft').textContent = suggestSide === 'left' ? '⭐ 推荐本次先喂' : '点击开始计时';
+        document.getElementById('hintRight').textContent = suggestSide === 'right' ? '⭐ 推荐本次先喂' : '点击开始计时';
+      } else {
+        nextSideBadge.textContent = '左右交替';
+      }
+
+      const nextBar = document.getElementById('nextFeedBar');
+      const calBtn = document.getElementById('calendarBtn');
+
+      if (lastFeed) {
+        const desc = describeLog(lastFeed);
+        document.getElementById('lastFeedAgo').textContent = formatAgo(now - lastFeed.time);
+        document.getElementById('lastFeedInfo').textContent = `${formatHM(lastFeed.time)} · ${desc.title} ${desc.detail}`;
+
+        const nextTs = lastFeed.time + settings.feedIntervalMin * 60000;
+        const diffMs = nextTs - now;
+        calBtn.style.display = 'inline-block';
+        calBtn.onclick = () => downloadFeedAlarmICS(nextTs);
+
+        if (diffMs > 0) {
+          nextBar.classList.remove('overdue');
+          const rm = Math.ceil(diffMs / 60000);
+          const h = Math.floor(rm / 60);
+          const m = rm % 60;
+          document.getElementById('nextFeedText').textContent = `下次建议喝奶：${formatHM(nextTs)}`;
+          document.getElementById('nextFeedSub').textContent = `距离喂奶还有 ${h > 0 ? h + '小时' : ''}${m}分钟`;
+        } else {
+          nextBar.classList.add('overdue');
+          const om = Math.floor(-diffMs / 60000);
+          document.getElementById('nextFeedText').textContent = `已到喂奶时间（原定 ${formatHM(nextTs)}）`;
+          document.getElementById('nextFeedSub').textContent = `已超过计划 ${om} 分钟，注意观察宝宝饿信号`;
+        }
+      } else {
+        document.getElementById('lastFeedAgo').textContent = '暂无记录';
+        document.getElementById('lastFeedInfo').textContent = '点击下方按钮开始记录';
+        nextBar.classList.remove('overdue');
+        document.getElementById('nextFeedText').textContent = '下次建议喝奶：等待首次记录';
+        document.getElementById('nextFeedSub').textContent = `当前提醒间隔：${settings.feedIntervalMin/60} 小时`;
+        calBtn.style.display = 'none';
+      }
+
+      // 上次尿布
+      const lastDiaper = logs.find(l => l.category === 'diaper');
+      if (lastDiaper) {
+        const dDesc = describeLog(lastDiaper);
+        document.getElementById('lastDiaperAgo').textContent = formatAgo(now - lastDiaper.time);
+        document.getElementById('lastDiaperInfo').textContent = `${formatHM(lastDiaper.time)} · ${dDesc.detail}`;
+        document.getElementById('lastDiaperTypeBadge').textContent =
+          lastDiaper.type === 'pee' ? '嘘嘘' : (lastDiaper.type === 'poop' ? '便便' : '混合');
+      } else {
+        document.getElementById('lastDiaperAgo').textContent = '暂无记录';
+        document.getElementById('lastDiaperInfo').textContent = '随时掌握尿湿与排便';
+        document.getElementById('lastDiaperTypeBadge').textContent = '-';
+      }
+
+      // 今日统计
+      const todayKey = getDateKey(now);
+      const todayLogs = logs.filter(l => getDateKey(l.time) === todayKey);
+      const feedCount = todayLogs.filter(l => l.category === 'feed').length;
+      const milkTotal = todayLogs.filter(l => l.type === 'bottle').reduce((s, l) => s + (l.amount || 0), 0);
+      const peeCount = todayLogs.filter(l => l.category === 'diaper' && (l.type === 'pee' || l.type === 'both')).length;
+      const poopCount = todayLogs.filter(l => l.category === 'diaper' && (l.type === 'poop' || l.type === 'both')).length;
+
+      document.getElementById('sumFeedCount').textContent = feedCount;
+      document.getElementById('sumMilkTotal').textContent = `${milkTotal}ml`;
+      document.getElementById('sumPeeCount').textContent = peeCount;
+      document.getElementById('sumPoopCount').textContent = poopCount;
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      const filtered = currentFilter === 'all' ? logs : logs.filter(l => l.category === currentFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">还没有相关记录，点击上方按钮记一笔吧 🍼</div>`;
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(l => {
+        const k = getDateKey(l.time);
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(l);
+      });
+
+      const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      container.innerHTML = keys.map(k => {
+        const itemsHtml = groups[k].map(l => {
+          const info = describeLog(l);
+          return `
+            <div class="log-item" onclick="openEditLog('${l.id}')">
+              <div class="log-icon" style="background:${info.bg}">${info.icon}</div>
+              <div class="log-body">
+                <div class="log-top">
+                  <span class="log-title">${esc(info.title)}</span>
+                  <span class="log-time">${formatHM(l.time)}</span>
+                </div>
+                <div class="log-detail">
+                  ${esc(info.detail)}${l.note ? ` · <span style="color:var(--text)">${esc(l.note)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="day-group">
+            <div class="day-group-title">
+              <span>${formatDateHeading(k)}</span>
+              <span>共 ${groups[k].length} 条</span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderTimer();
+      renderDashboard();
+      renderTimeline();
+    }
+
+    // ================= 启动与定时刷新 =================
+    applyTheme();
+    renderAll();
+
+    // 每秒刷新计时器；每 30 秒刷新“xx分钟前”状态
+    let secCount = 0;
+    ticker = setInterval(() => {
+      if (activeTimer && !activeTimer.paused) renderTimer();
+      secCount++;
+      if (secCount % 30 === 0) renderDashboard();
+    }, 1000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        renderTimer();
+        renderDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
