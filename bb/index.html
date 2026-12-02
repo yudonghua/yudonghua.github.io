@@ -326,6 +326,8 @@
     .action-btn.sleep { background: var(--purple-soft); border-color: transparent; }
     .action-btn.pee { background: var(--amber-soft); border-color: transparent; }
     .action-btn.poop { background: var(--green-soft); border-color: transparent; }
+    .action-btn.bath { background: var(--blue-soft); border-color: transparent; }
+    .action-btn.play { background: var(--green-soft); border-color: transparent; }
 
     .action-emoji { font-size: 24px; line-height: 1; }
     .action-title { font-size: 14px; font-weight: 700; }
@@ -412,6 +414,76 @@
       padding: 28px 12px;
       color: var(--text-sub);
       font-size: 13px;
+    }
+
+    /* 作息预测 */
+    .predict-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .predict-row:last-child { border-bottom: none; }
+    .predict-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .predict-body { flex: 1; min-width: 0; }
+    .predict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .predict-title { font-size: 14px; font-weight: 700; }
+    .predict-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .predict-time.muted { color: var(--text-sub); font-weight: 600; }
+    .predict-row.due .predict-time { color: var(--danger); }
+    .predict-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .predict-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .predict-bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .predict-row.due .predict-bar i { background: var(--danger); }
+    .predict-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      line-height: 1.5;
     }
 
     /* Modals */
@@ -620,6 +692,18 @@
       </div>
     </section>
 
+    <!-- 作息预测 -->
+    <section class="card">
+      <div class="section-title">
+        <span>🔮 作息预测</span>
+        <span style="font-size:11px;font-weight:500;">点击条目记录 / 调整</span>
+      </div>
+      <div id="predictList"></div>
+      <div class="predict-note" id="predictNote">
+        按最近记录的中位间隔自动推算，记录越多越准；洗澡会参考宝宝惯常的时段对齐。
+      </div>
+    </section>
+
     <!-- 快捷记录区 -->
     <section class="card">
       <div class="section-title">
@@ -666,6 +750,19 @@
           <span class="action-hint">体温/体重/吃药</span>
         </button>
       </div>
+
+      <div class="quick-grid" style="margin-top:10px;">
+        <button class="action-btn bath" onclick="quickCare('bath')">
+          <span class="action-emoji">🛁</span>
+          <span class="action-title">洗澡</span>
+          <span class="action-hint" id="bathHint">一键记录，用于预测</span>
+        </button>
+        <button class="action-btn play" onclick="quickCare('play')">
+          <span class="action-emoji">🧸</span>
+          <span class="action-title">玩耍</span>
+          <span class="action-hint" id="playHint">一键记录，用于预测</span>
+        </button>
+      </div>
     </section>
 
     <!-- 历史时间线 -->
@@ -679,6 +776,7 @@
         <button class="filter-chip" data-filter="feed">喝奶</button>
         <button class="filter-chip" data-filter="diaper">大小便</button>
         <button class="filter-chip" data-filter="sleep">睡眠</button>
+        <button class="filter-chip" data-filter="care">生活</button>
         <button class="filter-chip" data-filter="other">其他</button>
       </div>
       <div id="timelineContainer"></div>
@@ -1166,7 +1264,7 @@
     function openBottleModal(editLog = null) {
       const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
       const subType = editLog ? (editLog.subType || 'formula') : 'formula';
-      const amount = editLog ? (editLog.amount || 90) : 90;
+      const amount = editLog ? (editLog.amount || 100) : 100;
       const note = editLog ? (editLog.note || '') : '';
       const id = editLog ? editLog.id : '';
 
@@ -1186,7 +1284,7 @@
         <div class="form-group">
           <label class="form-label">奶量 (ml)</label>
           <div class="pill-row" style="margin-bottom:8px;">
-            ${[60,90,120,150,180].map(v => `<div class="pill-opt ${amount===v?'selected':''}" onclick="setBottleAmount(this,${v})">${v}ml</div>`).join('')}
+            ${[60,90,100,120,150].map(v => `<div class="pill-opt ${amount===v?'selected':''}" onclick="setBottleAmount(this,${v})">${v}ml</div>`).join('')}
           </div>
           <input type="number" id="btAmount" min="5" step="5" value="${amount}">
         </div>
@@ -1380,6 +1478,7 @@
       if (log.category === 'feed' && log.type === 'breast') openBreastManualModal(log);
       else if (log.category === 'feed' && log.type === 'bottle') openBottleModal(log);
       else if (log.category === 'diaper') openDiaperModal(log.type, log);
+      else if (log.category === 'care') openCareModal(log.type, log);
       else if (log.category === 'sleep') {
         openModal(`
           <div class="modal-header">
@@ -1560,6 +1659,249 @@
       downloadFile('next-feed-reminder.ics', ics, 'text/calendar;charset=utf-8');
     }
 
+    // ================= 生活记录（洗澡 / 玩耍） =================
+    const CARE_META = {
+      bath: { label: '洗澡', icon: '🛁', bg: 'var(--blue-soft)' },
+      play: { label: '玩耍', icon: '🧸', bg: 'var(--green-soft)' }
+    };
+
+    function quickCare(type) {
+      logs.push({ id: uid(), category: 'care', type, time: Date.now(), note: '' });
+      saveLogs();
+      renderAll();
+      showToast(`${CARE_META[type].icon} 已记录${CARE_META[type].label}`);
+    }
+
+    function openCareModal(type = 'bath', editLog = null) {
+      const t = editLog ? editLog.type : type;
+      const timeVal = toLocalInput(editLog ? editLog.time : Date.now());
+      const note = editLog ? (editLog.note || '') : '';
+      const id = editLog ? editLog.id : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${CARE_META[t] ? CARE_META[t].icon : '🛁'} ${editLog ? '编辑生活记录' : '生活记录'}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">记录项目</label>
+          <div class="pill-row">
+            <div class="pill-opt ${t==='bath'?'selected':''}" onclick="selectPill(this,'careType','bath')">🛁 洗澡</div>
+            <div class="pill-opt ${t==='play'?'selected':''}" onclick="selectPill(this,'careType','play')">🧸 玩耍</div>
+          </div>
+          <input type="hidden" id="careType" value="${t}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">时间</label>
+          <input type="datetime-local" id="careTime" value="${timeVal}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">备注</label>
+          <input type="text" id="careNote" value="${esc(note)}" placeholder="如：洗头 / 抚触按摩 / 户外散步">
+        </div>
+        <div class="btn-row">
+          ${editLog ? `<button class="btn btn-danger" onclick="deleteLog('${id}')">删除</button>` : `<button class="btn btn-secondary" onclick="closeModal()">取消</button>`}
+          <button class="btn btn-primary" onclick="saveCare('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function saveCare(editId) {
+      const type = document.getElementById('careType').value;
+      const time = fromLocalInput(document.getElementById('careTime').value);
+      const note = document.getElementById('careNote').value.trim();
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx > -1) logs[idx] = { ...logs[idx], type, time, note };
+      } else {
+        logs.push({ id: uid(), category: 'care', type, time, note });
+      }
+      saveLogs();
+      closeModal();
+      renderAll();
+      showToast('生活记录已保存');
+    }
+
+    // ================= 作息预测引擎 =================
+    const ROUTINE = {
+      bath: { title: '下次洗澡', icon: '🛁', bg: 'var(--blue-soft)', fallback: 1440, minGap: 300, maxGap: 4320, align: true },
+      play: { title: '下次玩耍', icon: '🧸', bg: 'var(--green-soft)', fallback: 180, minGap: 20, maxGap: 600, align: false }
+    };
+
+    function medianOf(nums) {
+      const s = nums.slice().sort((a, b) => a - b);
+      if (!s.length) return 0;
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    // 用最近若干次间隔的中位数作为习惯间隔，异常值直接丢弃
+    function learnInterval(times, cfg) {
+      if (times.length < 2) return { minutes: cfg.fallback, samples: 0 };
+      const diffs = [];
+      for (let i = 1; i < times.length; i++) diffs.push((times[i] - times[i - 1]) / 60000);
+      const recent = diffs.slice(-8).filter(m => m >= cfg.minGap && m <= cfg.maxGap);
+      if (!recent.length) return { minutes: cfg.fallback, samples: 0 };
+      return { minutes: Math.round(medianOf(recent)), samples: recent.length };
+    }
+
+    // 清醒间隔：上一次醒来 → 下一次入睡
+    function learnWakeWindow(sleeps) {
+      const list = sleeps.filter(l => l.endTime);
+      const gaps = [];
+      for (let i = 1; i < list.length; i++) {
+        const gap = (list[i].time - list[i - 1].endTime) / 60000;
+        if (gap >= 15 && gap <= 360) gaps.push(gap);
+      }
+      const recent = gaps.slice(-6);
+      if (!recent.length) return { minutes: 90, samples: 0 };
+      return { minutes: Math.round(medianOf(recent)), samples: recent.length };
+    }
+
+    // 洗澡这类固定作息：把预测时间对齐到宝宝惯常的时段（历史时间集中才生效）
+    function alignRoutineClock(nextTs, times) {
+      const recent = times.slice(-5);
+      const mins = recent.map(t => {
+        const d = new Date(t);
+        return d.getHours() * 60 + d.getMinutes();
+      });
+      const spread = Math.max(...mins) - Math.min(...mins);
+      if (spread > 120) return nextTs;
+      const med = medianOf(mins);
+      const d = new Date(nextTs);
+      const target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(med / 60), Math.round(med % 60));
+      if (Math.abs(target.getTime() - nextTs) > 3 * 3600000) return nextTs;
+      return target.getTime();
+    }
+
+    function formatRemain(ms) {
+      const m = Math.max(1, Math.round(ms / 60000));
+      if (m < 60) return `${m}分钟`;
+      const h = Math.floor(m / 60);
+      const rm = m % 60;
+      return rm > 0 ? `${h}小时${rm}分` : `${h}小时`;
+    }
+
+    function formatPredictTime(ts) {
+      const now = Date.now();
+      if (getDateKey(ts) === getDateKey(now)) return formatHM(ts);
+      if (getDateKey(ts) === getDateKey(now + 86400000)) return `明天 ${formatHM(ts)}`;
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}月${d.getDate()}日 ${formatHM(ts)}`;
+    }
+
+    function computePredictions(now) {
+      const items = [];
+
+      // 1) 睡眠：按清醒间隔推下次小睡；正在睡则按平均睡眠时长推醒来时间
+      const sleeps = logs.filter(l => l.category === 'sleep').slice().sort((a, b) => a.time - b.time);
+      const wake = learnWakeWindow(sleeps);
+      const durSamples = sleeps.slice(-5).map(l => l.durationSec || 0).filter(v => v > 0);
+      const avgDurSec = durSamples.length ? Math.round(medianOf(durSamples)) : 3600;
+
+      if (activeTimer && activeTimer.mode === 'sleep') {
+        items.push({
+          key: 'sleep', icon: '😴', bg: 'var(--purple-soft)', title: '预计醒来',
+          lastTs: activeTimer.startTime, nextTs: activeTimer.startTime + avgDurSec * 1000,
+          rowClick: 'handleSleepAction()', quick: 'finishActiveTimer()', quickLabel: '☀️ 醒来',
+          sub: `正在睡觉 · 已睡 ${formatDurationText((now - activeTimer.startTime) / 1000)}，参考平均 ${formatDurationText(avgDurSec)}`
+        });
+      } else {
+        const last = sleeps[sleeps.length - 1];
+        const lastEnd = last ? (last.endTime || last.time + (last.durationSec || 0) * 1000) : null;
+        items.push({
+          key: 'sleep', icon: '😴', bg: 'var(--purple-soft)', title: '下次小睡',
+          lastTs: lastEnd, lastLabel: '上次醒', nextTs: lastEnd ? lastEnd + wake.minutes * 60000 : null,
+          rowClick: 'handleSleepAction()', quick: 'handleSleepAction()',
+          emptyHint: '记录一次睡眠后，自动学习清醒间隔'
+        });
+      }
+
+      // 2) 换尿布：按平均更换间隔推算
+      const diapers = logs.filter(l => l.category === 'diaper').map(l => l.time).sort((a, b) => a - b);
+      const dpLearned = learnInterval(diapers, { fallback: 150, minGap: 20, maxGap: 720 });
+      if (diapers.length) {
+        const lastTs = diapers[diapers.length - 1];
+        items.push({
+          key: 'diaper', icon: '🧷', bg: 'var(--amber-soft)', title: '下次换尿布',
+          lastTs, lastLabel: '上次换', nextTs: lastTs + dpLearned.minutes * 60000,
+          rowClick: `openDiaperModal('pee')`, quick: `openDiaperModal('pee')`, quickLabel: '记录'
+        });
+      } else {
+        items.push({
+          key: 'diaper', icon: '🧷', bg: 'var(--amber-soft)', title: '下次换尿布',
+          lastTs: null, nextTs: null,
+          rowClick: `openDiaperModal('pee')`, quick: `openDiaperModal('pee')`, quickLabel: '记录',
+          emptyHint: '记录换尿布后自动推算（默认约 2.5 小时一次）'
+        });
+      }
+
+      // 3) 洗澡 / 玩耍
+      ['bath', 'play'].forEach(key => {
+        const cfg = ROUTINE[key];
+        const times = logs.filter(l => l.category === 'care' && l.type === key)
+          .map(l => l.time).sort((a, b) => a - b);
+        const learned = learnInterval(times, cfg);
+
+        if (!times.length) {
+          items.push({
+            key, icon: cfg.icon, bg: cfg.bg, title: cfg.title,
+            lastTs: null, nextTs: null,
+            rowClick: `openCareModal('${key}')`, quick: `quickCare('${key}')`,
+            emptyHint: `还没有记录，先记一笔（默认按约 ${Math.round(cfg.fallback / 60)} 小时一次推算）`
+          });
+          return;
+        }
+        const lastTs = times[times.length - 1];
+        let nextTs = lastTs + learned.minutes * 60000;
+        if (cfg.align && times.length >= 3) nextTs = alignRoutineClock(nextTs, times);
+        items.push({
+          key, icon: cfg.icon, bg: cfg.bg, title: cfg.title,
+          lastTs, lastLabel: `上次${CARE_META[key].label}`, nextTs,
+          rowClick: `openCareModal('${key}')`, quick: `quickCare('${key}')`
+        });
+      });
+
+      return items;
+    }
+
+    function predictSub(p, now) {
+      if (p.sub) return p.sub;
+      if (!p.nextTs) return p.emptyHint || '记录后自动预测';
+      const lastText = p.lastTs ? `${p.lastLabel || '上次'} ${formatHM(p.lastTs)} · ` : '';
+      if (p.nextTs <= now) return `${lastText}已超时 ${formatRemain(now - p.nextTs)}`;
+      return `${lastText}还有 ${formatRemain(p.nextTs - now)}`;
+    }
+
+    function renderPredictions() {
+      const now = Date.now();
+      const items = computePredictions(now);
+      document.getElementById('predictList').innerHTML = items.map(p => {
+        const due = !!p.nextTs && p.nextTs <= now;
+        let pct = 0;
+        if (p.nextTs && p.lastTs && p.nextTs > p.lastTs) {
+          pct = Math.min(100, Math.max(0, ((now - p.lastTs) / (p.nextTs - p.lastTs)) * 100));
+        } else if (due) {
+          pct = 100;
+        }
+        const action = `<button class="mini-btn" onclick="event.stopPropagation();${p.quick}">${p.quickLabel || '记一笔'}</button>`;
+        return `
+          <div class="predict-row ${due ? 'due' : ''}" onclick="${p.rowClick}">
+            <div class="predict-icon" style="background:${p.bg}">${p.icon}</div>
+            <div class="predict-body">
+              <div class="predict-top">
+                <span class="predict-title">${p.title}</span>
+                <span class="predict-time ${p.nextTs ? '' : 'muted'}">${p.nextTs ? formatPredictTime(p.nextTs) : '待记录'}</span>
+              </div>
+              <div class="predict-sub">${esc(predictSub(p, now))}</div>
+              <div class="predict-bar"><i style="width:${pct.toFixed(0)}%"></i></div>
+            </div>
+            ${action}
+          </div>
+        `;
+      }).join('');
+    }
+
     // ================= 界面渲染 =================
     function describeLog(l) {
       if (l.category === 'feed' && l.type === 'breast') {
@@ -1598,6 +1940,10 @@
           title: '宝宝睡眠',
           detail: `睡了 ${formatDurationText(l.durationSec)}${l.endTime ? `（至 ${formatHM(l.endTime)}）` : ''}`
         };
+      }
+      if (l.category === 'care') {
+        const meta = CARE_META[l.type] || { label: '生活记录', icon: '📝', bg: 'var(--card-soft)' };
+        return { icon: meta.icon, bg: meta.bg, title: meta.label, detail: '日常作息记录' };
       }
       const oMap = { temp: ['🌡️', '体温'], growth: ['⚖️', '身高体重'], med: ['💊', '营养/用药'], note: ['📌', '随手记'] };
       const [icon, title] = oMap[l.type] || ['📝', '其他记录'];
@@ -1704,6 +2050,14 @@
       document.getElementById('sumMilkTotal').textContent = `${milkTotal}ml`;
       document.getElementById('sumPeeCount').textContent = peeCount;
       document.getElementById('sumPoopCount').textContent = poopCount;
+
+      // 洗澡 / 玩耍 的上次记录提示
+      const lastBath = logs.find(l => l.category === 'care' && l.type === 'bath');
+      const lastPlay = logs.find(l => l.category === 'care' && l.type === 'play');
+      const bathHint = document.getElementById('bathHint');
+      const playHint = document.getElementById('playHint');
+      if (bathHint) bathHint.textContent = lastBath ? `上次 ${formatAgo(now - lastBath.time)}` : '一键记录，用于预测';
+      if (playHint) playHint.textContent = lastPlay ? `上次 ${formatAgo(now - lastPlay.time)}` : '一键记录，用于预测';
     }
 
     function renderTimeline() {
@@ -1757,6 +2111,7 @@
       renderHeader();
       renderTimer();
       renderDashboard();
+      renderPredictions();
       renderTimeline();
     }
 
@@ -1769,13 +2124,17 @@
     ticker = setInterval(() => {
       if (activeTimer && !activeTimer.paused) renderTimer();
       secCount++;
-      if (secCount % 30 === 0) renderDashboard();
+      if (secCount % 30 === 0) {
+        renderDashboard();
+        renderPredictions();
+      }
     }, 1000);
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         renderTimer();
         renderDashboard();
+        renderPredictions();
       }
     });
   </script>
